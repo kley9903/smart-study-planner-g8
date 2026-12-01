@@ -1,6 +1,6 @@
 # 程式碼地圖：每個部分做甚麼、要改哪裡
 
-這是 Smart Study Planner 的前端原型。**`dist/` 就是可修改的網站原始碼，不是編譯後不能改的成品。** 目前用 HTML、CSS、原生 JavaScript，沒有 build 步驟。
+這是 Smart Study Planner 的網站原型（前端，加三支把請求轉交 Dify 的伺服器端程式）。**`dist/` 就是可修改的網站原始碼，不是編譯後不能改的成品。** 目前用 HTML、CSS、原生 JavaScript，沒有 build 步驟。
 
 下載及交件方式見 [組員指南](../CONTRIBUTING.md)。
 
@@ -16,10 +16,10 @@
 | 根據已有資料算出空檔、每日畫面、建議變動 | `dist/js/model.js` |
 | 自動排程（排程方案） | 前端 `dist/js/plan-ai.js`、方案小方塊在 `dist/js/views/week.js`，伺服器端轉接 `functions/api/plan.js`；排時段的規則在 Dify「排程｜Study Planner」的 Python 節點 |
 | 示範課程、功課、時段 | `dist/js/demo-data.js` |
-| AI 助手的預先寫好回覆 | `dist/js/scenarios.js`（目前不是 AI API） |
+| 示範模式的 AI 助手回覆（預先寫好） | `dist/js/scenarios.js`；「自己的計劃」的真 AI 對話在 `dist/js/chat-ai.js` 與 `functions/api/chat.js` |
 | 中英文切換 | `dist/js/i18n.js`，以及各頁面的 `L('中文', 'English')` |
 | 大綱交給 AI 整理（Dify 工作流程） | 前端 `dist/js/syllabus-ai.js`，伺服器端轉接 `functions/api/syllabus.js` |
-| 真正的後端、登入、資料庫、AI 對話 | **尚未建立**；接駁方向見下方說明 |
+| 登入、資料庫 | **尚未建立**；接駁方向見下方說明 |
 
 ## 網站入口與外觀
 
@@ -85,7 +85,7 @@
 
 | 檔案 | 用途／組員需不需要改 |
 |---|---|
-| `serve.mjs` | 在本機提供 `dist/` 檔案的預覽伺服器；沒有業務 API，**不是應用程式後端**。一般畫面修改不用改它 |
+| `serve.mjs` | 在本機提供 `dist/` 檔案的預覽伺服器，並執行同一份 `functions/api/`（要設定 Dify 金鑰）；**不會發布到正式網站**。一般畫面修改不用改它 |
 | `package.json` | 定義 `npm start`、`npm run check` 等命令；目前沒有第三方套件依賴 |
 | `scripts/check.mjs` | 檢查 JS 語法、檔案引用、網站回應及 MIME；加新功能時可視需要擴充 |
 | `scripts/check-planner.mjs` | 檢查月曆邊界、排程確認、編輯後失效處理及本機資料保存 |
@@ -93,7 +93,8 @@
 | `scripts/start-preview.mjs` | 舊雲端流程的預覽助手；下載後本機開發用 `npm start` 就好 |
 | `CONTRIBUTING.md` | 下載、執行、修改及交件步驟 |
 | `CONTRIBUTORS.md` | 小組角色、實際貢獻及 GitHub 自動署名的說明 |
-| `README.md` | 組員的修改入口：按想改的 UI／功能找到對應檔案，以及下載與本機預覽步驟 |
+| `README.md` | 對外的專案介紹：用途、示範、架構、分工 |
+| `docs/editing-guide.md` | 組員的修改入口：按想改的 UI／功能找到對應檔案，以及下載與本機預覽步驟 |
 | `docs/code-map.md` | 本檔：程式各部分的位置 |
 | `.gitignore` | 指定不要提交的本機檔案，例如環境變數、快取與憑證 |
 | `.gitattributes` | 文字換行規則，以及下載 ZIP 時略過的管理設定 |
@@ -115,6 +116,6 @@ GitHub 倉庫還保留以下管理設定，普通組員不用處理；下載 ZIP
 日後有人負責後端時，先約定 API 路徑、請求與回傳格式，再新增獨立的 `backend/` 目錄（這是建議位置，現在尚不存在）。前端接駁點主要在 `store.js`：把直接修改狀態或產生示範結果的相關動作接到後端 API，再按需要調整 `model.js` 與頁面。
 
 - 登入、跨裝置保存：需要後端驗證、資料庫，以及前端的登入／載入／儲存動作。
-- AI 對話：需要真正的後端 AI 呼叫；`scenarios.js` 目前只供示範。
-- Canvas 匯入：尚未接通。PDF／Word／文字大綱已經可以交給 Dify 工作流程整理（見上）。
+- AI 對話：已接通（`chat-ai.js` → `functions/api/chat.js` → Dify）；`scenarios.js` 只供示範模式。
+- Canvas 匯入：由學生下載 .ics 檔，`dist/js/canvas.js` 在瀏覽器讀取；沒有直接連接 Canvas。PDF／Word／圖片／文字大綱已經可以交給 Dify 工作流程整理（見上）。
 - API 金鑰只放後端安全設定，不放在 `dist/`。前端檔案會被瀏覽器下載。
